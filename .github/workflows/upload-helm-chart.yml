@@ -11,15 +11,21 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write # push chart to ghcr.io
 
     steps:
       # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: "go.mod"
+          cache: false
 
       - name: Configure Git
         run: |
@@ -39,13 +45,15 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build chart
+        env:
+          TAG_NAME: ${{ github.event.release.tag_name }}
         run: |
-          VERSION=$(echo "${{github.event.release.tag_name }}" | sed 's/v//g')
+          VERSION=$(echo "${TAG_NAME}" | sed 's/v//g')
           sed -i "s/^version:.*$/version: ${VERSION}/"        ./helm/Chart.yaml
           sed -i "s/^appVersion:.*$/appVersion: v${VERSION}/" ./helm/Chart.yaml
           make helm-docs
-          helm package ./helm/ --version $VERSION --app-version v$VERSION -d dist
-          helm push dist/k8s-event-logger-operator-${VERSION}.tgz oci://ghcr.io/bakito/helm-charts
+          helm package ./helm/ --version "${VERSION}" --app-version "v${VERSION}" -d dist
+          helm push "dist/k8s-event-logger-operator-${VERSION}.tgz" oci://ghcr.io/bakito/helm-charts
 
       - name: Install chart-releaser
         uses: engineerd/configurator@dc6b312d89ab097f73f3ebbf507a69dd7399c5d0 # v0.0.10
