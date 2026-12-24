@@ -37,10 +37,11 @@ var gracePeriod int64
 // Reconciler reconciles a Pod object.
 type Reconciler struct {
 	client.Client
+
 	Log    logr.Logger
 	Scheme *runtime.Scheme
 
-	ConfigCtx context.Context //nolint:containedctx
+	ConfigCtx context.Context //nolint:containedctx // long-lived context used to look up the config
 }
 
 // +kubebuilder:rbac:groups=eventlogger.bakito.ch,resources=eventloggers,verbs=get;list;watch;create;update;patch;delete

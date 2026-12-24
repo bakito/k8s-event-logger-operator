@@ -38,6 +38,7 @@ var (
 // Reconciler reconciles a Pod object.
 type Reconciler struct {
 	client.Reader
+
 	Log    logr.Logger
 	Scheme *runtime.Scheme
 

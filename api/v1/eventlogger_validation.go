@@ -48,7 +48,7 @@ func (in *EventLoggerSpec) Validate() error {
 }
 
 func k8sLabelValues(_ context.Context, fl validator.FieldLevel) bool {
-	if labels, ok := fl.Field().Interface().(map[string]string); ok {
+	if labels, ok := reflect.TypeAssert[map[string]string](fl.Field()); ok {
 		for _, v := range labels {
 			if errs := validation.IsValidLabelValue(v); len(errs) > 0 {
 				return false
@@ -59,7 +59,7 @@ func k8sLabelValues(_ context.Context, fl validator.FieldLevel) bool {
 }
 
 func k8sLabelAnnotationKeys(_ context.Context, fl validator.FieldLevel) bool {
-	if annotations, ok := fl.Field().Interface().(map[string]string); ok {
+	if annotations, ok := reflect.TypeAssert[map[string]string](fl.Field()); ok {
 		for k := range annotations {
 			if errs := validation.IsQualifiedName(k); len(errs) > 0 {
 				return false
@@ -72,7 +72,7 @@ func k8sLabelAnnotationKeys(_ context.Context, fl validator.FieldLevel) bool {
 // eventLoggerValidator is a custom validator for the event logger.
 type eventLoggerValidator struct {
 	val   *validator.Validate
-	ctx   context.Context //nolint:containedctx
+	ctx   context.Context //nolint:containedctx // context is passed to the validator on each validation
 	spec  *EventLoggerSpec
 	trans ut.Translator
 }
@@ -82,7 +82,7 @@ type eventLoggerValidatorError struct {
 	errList []string
 }
 
-func (err eventLoggerValidatorError) Error() string {
+func (err *eventLoggerValidatorError) Error() string {
 	return strings.Join(err.errList, "\n")
 }
 
@@ -161,7 +161,7 @@ func (v *eventLoggerValidator) Validate() error {
 	}
 
 	// collect human-readable errors
-	result := eventLoggerValidatorError{}
+	result := &eventLoggerValidatorError{}
 	var vErrors validator.ValidationErrors
 	errors.As(err, &vErrors)
 	for _, vErr := range vErrors {
