@@ -42,6 +42,7 @@ var eventLog = ctrl.Log.WithName("event")
 // Reconciler reconciles an Event object.
 type Reconciler struct {
 	client.Client
+
 	Log    logr.Logger
 	Scheme *runtime.Scheme
 	Config *Config
@@ -117,6 +118,7 @@ func (r *Reconciler) updateCR(
 
 type loggingPredicate struct {
 	predicate.Funcs
+
 	lastVersion string
 	Config      *Config
 }
