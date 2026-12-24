@@ -29,9 +29,9 @@ var (
 	GroupVersion = schema.GroupVersion{Group: "eventlogger.bakito.ch", Version: "v1"}
 
 	// SchemeBuilder is used to add go types to the GroupVersionKind scheme.
-	SchemeBuilder = &scheme.Builder{
+	SchemeBuilder = &scheme.Builder{ //nolint:staticcheck // still required
 		GroupVersion: GroupVersion,
-	} //nolint:staticcheck // scheme.Builder is deprecated but still used by the generated code
+	}
 
 	// AddToScheme adds the types in this group-version to the given scheme.
 	AddToScheme = SchemeBuilder.AddToScheme
