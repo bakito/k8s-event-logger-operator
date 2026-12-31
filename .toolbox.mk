@@ -34,7 +34,7 @@ TB_GOLINES_VERSION ?= v0.13.0
 # renovate: packageName=github.com/goreleaser/goreleaser/v2
 TB_GORELEASER_VERSION ?= v2.20.6
 # renovate: packageName=github.com/norwoodj/helm-docs/cmd/helm-docs
-TB_HELM_DOCS_VERSION ?= v1.16.0
+TB_HELM_DOCS_VERSION ?= v1.16.1
 # renovate: packageName=github.com/bakito/semver
 TB_SEMVER_VERSION ?= v1.1.13
 
